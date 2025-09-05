@@ -11,50 +11,68 @@
 </head>
 <body class="bg-light">
     <div class="container my-5">
-        <div id="pokemon-list" class="row row-cols-1 row-cols-md-3 g-4">
-            <main class="container py-1 text-center">
-                <div id="pokemon-card" class="card p-1">
-                    <div class="sprite-holder mb-2">
-                        <img id="pokeImg" class="img-fluid w-50" alt="Pokemon">
-                    </div>
-                    <h5 id="pokeName" class="text-capitalize"></h5>
-                </div>
-                <div class="d-flex justify-content-between mt-4">
-                    <button id="prevBtn" class="btn btn-outline-primary">Anterior</button>
-                    <button id="nextBtn" class="btn btn-primary">Siguiente</button>
-                </div>
+        <main class="container py-1 text-center">
+      <div id="pokemon-list" class="row row-cols-1 row-cols-md-3 g-4">
 
+    </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <button id="prevBtn" class="btn btn-outline-primary">Anterior</button>
+        <button id="nextBtn" class="btn btn-primary">Siguiente</button>
+      </div>
+    </main>
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
             crossorigin="anonymous"></script>
         <script>
-            var api = "https://pokeapi.co/api/v2/pokemon";
-            var pokemonId = 1;
+    var offset = 0;
+    var limit = 20;
+    var api = 'https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${limit}';
+    var pokemonId = 1;
 
-            function fetchPokemon(id) {
-                fetch(api + "/" + id)
-                    .then(res => res.json())
-                        .then(data => {
-                            document.getElementById('pokeImg').src = data.sprites.other['official-artwork'].front_default;
-                            document.getElementById('pokeName').textContent = '#' + data.id + ' ' + data.name;
-                        })
-                        .catch(err => console.error(err));
-            }
-            document.getElementById('nextBtn').addEventListener('click', function () {
-                    pokemonId++;
-                    fetchPokemon(pokemonId);
-                });
-                document.getElementById('prevBtn').addEventListener('click', function () {
-                    if (pokemonId > 1) {
-                        pokemonId--;
-                        fetchPokemon(pokemonId);
-                    }
-                });
+    function fetchPokemonList() {
+      fetch(api)
+        .then(res => res.json())
+        .then(data => {
+          var container = document.getElementById('pokemon-list');
+          container.innerHTML = ""; 
 
-                fetchPokemon(pokemonId);
-        </script>
+          data.results.forEach((pokemon, index) => {
+            var id = offset + index + 1;
+            var imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+            var card = document.createElement("div");
+            card.className = "col";
+            card.innerHTML = `
+              <div class="card p-2 text-center">
+                <img src="${imageUrl}" class="img-fluid w-50 mx-auto" alt="${pokemon.name}">
+                <h5 class="text-capitalize">#${id} ${pokemon.name}</h5>
+              </div>
+            `;
+            container.appendChild(card);
+          });
+        })
+        .catch(err => console.error(err));
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', function () {
+      offset += limit;
+      api = `https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${limit}`;
+      fetchPokemonList();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', function () {
+      if (offset >= limit) {
+        offset -= limit;
+        api = `https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${limit}`;
+        fetchPokemonList();
+      }
+    });
+
+    fetchPokemonList();
+  </script>
 </body>
 
 </html>
